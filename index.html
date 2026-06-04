@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencia Biométrica - SENATI</title>
+    <style>
+        body {
+            background-color: #0b0b0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        h2 { margin-bottom: 5px; font-weight: 400; letter-spacing: 1px; }
+        p { color: #66666e; font-size: 14px; margin-bottom: 20px; }
+        
+        .camera-box {
+            position: relative;
+            width: 320px;
+            height: 420px;
+            background-color: #121217;
+            border: 2px solid #22222a;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        
+        .face-guide {
+            position: absolute;
+            width: 190px;
+            height: 260px;
+            border: 2px dashed #44444f;
+            border-radius: 50%;
+            pointer-events: none;
+            transition: border-color 0.3s;
+        }
+        .status { margin-top: 20px; font-size: 14px; color: #00ff88; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <h2>Control de Asistencia</h2>
+    <p>Ubica tu rostro dentro del recuadro para el análisis biométrico</p>
+
+    <div class="camera-box">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div class="face-guide" id="guide"></div>
+    </div>
+
+    <div class="status" id="status-text">Iniciando cámara...</div>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const statusText = document.getElementById('status-text');
+        const guide = document.getElementById('guide');
+
+        async function activarCamara() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 1280, height: 720, facingMode: "user" } 
+                });
+                video.srcObject = stream;
+                statusText.innerText = "SISTEMA LISTO: Cámara activa";
+                guide.style.borderColor = "#00ff88"; 
+            } catch (err) {
+                console.error(err);
+                statusText.innerText = "❌ ERROR: Permiso de cámara denegado";
+                statusText.style.color = "#ff3333";
+                guide.style.borderColor = "#ff3333";
+            }
+        }
+        window.addEventListener('DOMContentLoaded', activarCamara);
+    </script>
+</body>
+</html>
